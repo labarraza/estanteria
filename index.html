@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Estantería · Piezas para quemadores</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f2f2ef;color:#1b1b1b}
+.wrap{max-width:520px;margin:0 auto;padding:16px}
+.top{font-size:13px;color:#666;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+.top a{color:#1d5fb3;text-decoration:none}
+.card{background:#fff;border-radius:14px;padding:16px;border:1px solid #e2e2de}
+.cod{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;color:#555}
+h1{font-size:22px;margin:4px 0 2px;line-height:1.25}
+.conj{font-size:14px;color:#666}
+.fotos{display:grid;gap:6px;margin:14px 0}
+.fotos img{width:100%;border-radius:10px;object-fit:cover;background:#e8e8e4;cursor:zoom-in}
+.f1{grid-template-columns:1fr}.f1 img{aspect-ratio:4/3}
+.f2{grid-template-columns:1fr 1fr}.f2 img{aspect-ratio:1}
+.f3{grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr}.f3 img:first-child{grid-row:span 2;height:100%}.f3 img{aspect-ratio:auto;height:100%;min-height:90px}
+.sinfoto{border:1px dashed #c9c9c4;border-radius:10px;padding:28px;text-align:center;color:#888;font-size:14px;margin:14px 0}
+.stock{display:flex;align-items:baseline;justify-content:space-between;border-top:1px solid #eee;padding-top:14px}
+.stock .lbl{font-size:14px;color:#666}.stock .n{font-size:40px;font-weight:600}
+.cero{color:#b3261e}.bajo{color:#a15c00}
+.act{font-size:12px;color:#888;margin-top:4px;text-align:right}
+input{width:100%;font-size:16px;padding:12px 14px;border-radius:10px;border:1px solid #d6d6d1;margin-bottom:12px;background:#fff}
+.grupo{font-size:13px;color:#666;margin:18px 4px 6px;text-transform:uppercase;letter-spacing:.03em}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border:1px solid #e6e6e2;border-radius:10px;padding:10px 12px;margin-bottom:6px;text-decoration:none;color:inherit}
+.item .d{font-size:15px}.item .c{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:#777}
+.item .q{font-weight:600;font-size:17px;min-width:44px;text-align:right}
+.msg{padding:30px 10px;text-align:center;color:#777}
+.zoom{position:fixed;inset:0;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;z-index:9}
+.zoom img{max-width:96vw;max-height:92vh;border-radius:8px}
+</style></head><body><div class="wrap" id="app"><div class="msg">Cargando…</div></div>
+<script>
+// Pegá acá el link de la planilla publicada como CSV (Archivo > Compartir > Publicar en la web > CSV).
+// Si queda vacío, la página usa los datos de ejemplo de abajo.
+const CSV_URL = "";
+const DEMO = `codigo,descripcion,conjunto,cantidad,foto1,foto2,foto3,actualizado
+30-92-215SR-013,CAJA LKZ 6,,5,,,,
+30-92-215SR-014,CAJA LKZ 7,,5,,,,
+30-92-215SR-015,CAJA LKZ 8,,4,,,,
+30-92-115SN-006,CONO REFRACTARIO SKVG (406mm.),,1,,,,
+30-92-115SN-012,CONO REFRACTARIO SKVG (428mm.),,2,,,,
+30-92-115SN-013,CONO REFRACTARIO SKVG (448mm.),,4,,,,
+30-92-115SN-014,CONO REFRACTARIO SKVG (464mm.),,1,,,,
+30-92-115SN-016,CONO REFRACTARIO SKVG (490mm.),,0,,,,
+30-92-090SN-035,ANILLO DE GAS SKVG 406,,8,,,,
+30-92-090SN-040,ANILLO DE GAS SKVG 428,,9,,,,
+30-92-090SN-041,ANILLO DE GAS SKVG 448,,7,,,,
+30-92-090SN-042,ANILLO DE GAS SKVG 464,,2,,,,
+30-92-090SN-044,ANILLO DE GAS SKVG 490,,5,,,,
+30-92-215SR-012,REGISTRO,,13,,,,
+30-92-090SN-001,SECUNDARIO MOVIL 24,,19,,,,
+30-92-215SN-126,SECUNDARIO MOVIL 37,,12,,,,
+30-92-215SN-127,SECUNDARIO MOVIL 47,,8,,,,
+30-92-215SN-128,SECUNDARIO MOVIL 57,,2,,,,
+30-92-215SN-129,SECUNDARIO MOVIL 62,,6,,,,
+30-92-195SN-047,CODO PARA AIRE PRIMARIO,CONJUNTO AIRE PRIMARIO,9,,,,
+30-92-215SN-216,BRIDA CODO LADO POSTIZO,CONJUNTO AIRE PRIMARIO,4,,,,
+30-92-215SN-217,BRIDA CODO LADO MARIPOSA,CONJUNTO AIRE PRIMARIO,3,,,,
+30-92-215SN-218,BASE AIRE PRIMARIO CHICO,CONJUNTO AIRE PRIMARIO,13,,,,
+30-30-065SN-097,"MARIPOSA AIRE PRIMARIO CHICO 4""",CONJUNTO AIRE PRIMARIO,14,,,,
+30-92-215SN-219,BASE AIRE PRIMARIO GRANDE,CONJUNTO AIRE PRIMARIO,3,,,,
+30-30-065SN-120,"MARIPOSA AIRE PRIMARIO GRANDE 5""",CONJUNTO AIRE PRIMARIO,3,,,,
+30-92-195SN-046,POSTIZO PARA ENTRADA DE AIRE PRIMARIO,CONJUNTO AIRE PRIMARIO,28,,,,
+30-92-215SN-220,SOPORTE CAÑO MARIPOSA AIRE PRIMARIO CHICO,CONJUNTO AIRE PRIMARIO,9,,,,
+30-92-215SN-221,SOPORTE CAÑO MARIPOSA AIRE PRIMARIO GRANDE,CONJUNTO AIRE PRIMARIO,3,,,,
+30-92-215SN-222,BISAGRA REGISTRO,CONJUNTO BISAGRA REGISTRO,7,,,,
+30-92-215SN-223,PATA BISAGRA DE REGISTRO LARGO,CONJUNTO BISAGRA REGISTRO,21,,,,
+30-92-215SN-224,PATA BISAGRA DE REGISTRO CORTO,CONJUNTO BISAGRA REGISTRO,18,,,,
+30-92-215SN-225,REFUERZO BISAGRA REGISTRO,CONJUNTO BISAGRA REGISTRO,Varios,,,,
+30-92-215SN-012,BISAGRA ATOMIZADOR,CONJUNTO BISAGRA ATOMIZADOR,7,,,,
+30-92-215SN-226,REFUERZO CON ROSCA BISAGRA ATOMIZADOR,CONJUNTO BISAGRA ATOMIZADOR,6,,,,
+30-92-215SN-227,REFUERZO BISAGRA ATOMIZADOR,CONJUNTO BISAGRA ATOMIZADOR,0,,,,
+30-92-215SN-228,CHAPA SOPORTE CAJA BORNERA,CONJUNTO BORNERA,8,,,,
+30-92-215SN-229,SOPORTE BORNERA LARGO,CONJUNTO BORNERA,5,,,,
+30-92-215SN-230,SOPORTE BORNERA CORTO,CONJUNTO BORNERA,5,,,,
+25-80-050SN-710,BRIDA CON LOS CAÑOS P/ SOPORTE PILOTO UV,CONJUNTO SOPORTE PILOTO UV,64,,,,
+30-92-215SN-231,BRIDA P/PILOTO UV,CONJUNTO SOPORTE PILOTO UV,5,,,,
+30-92-215SN-232,"BRIDA ENTRADA DE GAS 3""",CONJUNTO ENTRADA GAS,7,,,,
+30-92-215SN-233,"BRIDA ENTRADA DE GAS 4""",CONJUNTO ENTRADA GAS,11,,,,
+30-92-215SN-234,TAPA ENTRADA DE GAS SG-SKVG,CONJUNTO ENTRADA GAS,17,,,,
+30-92-215SN-235,TAPA ENTRADA DE GAS LKZ,CONJUNTO ENTRADA GAS,5,,,,
+30-92-215SN-236,BRIDA P/SOPORTE VARILLA SEC MOVIL,SOPORTE VARILLA SECUNDARIO MOVIL,7,,,,
+25-80-050SN-711,SOPORTE VARILLA SEC MOVIL,SOPORTE VARILLA SECUNDARIO MOVIL,14,,,,
+30-92-215SN-237,SOPORTE MICRO DE CIERRE,,21,,,,
+30-92-215SN-134,FALSA COPA 80,,9,,,,
+30-92-215SN-152,FALSA COPA 100,,6,,,,
+30-92-215SN-238,SOPORTE P/ CONTROL DE PRESION SG-SKVG,,5,,,,
+30-92-090SN-069,ECUALIZADOR DE AIRE,,14,,,,
+25-80-050SN-442,SOPORTE SERVO Z,,32,,,,
+30-92-215SN-239,"BRIDA 3"" FINA (P/MARIPOSA) (contrabrida)",,21,,,,
+30-92-215SN-240,"BRIDA 4"" FINA (P/MARIPOSA) (contrabrida)",,20,,,,
+30-92-215SN-241,SOPORTE TREN PILOTO Y TRAFO,,20,,,,
+30-92-215SN-242,CANCAMO,,28,,,,
+30-92-215SN-243,GUIADORES,,4,,,,
+30-92-125SN-002,DIFUSOR TERCIARIO,,12,,,,
+30-92-215SN-244,CONO TERCIARIO,,11,,,,
+30-92-215SN-245,BRIDA CENTRAL REGISTRO,,15,,,,
+30-92-115SN-020,CONO AIRE PRIMARIO SKV 60 - 80 SRA,,,,,,
+30-92-115SN-023,CONO AIRE PRIMARIO SKV 100 - 150 SRA,,,,,,
+30-98-050SN-042,PILOTO ZGE,,,,,,
+25-80-050SN-559,PERNO BISAGRA ATOMIZADOR SG/SKV,,18,,,,
+30-92-215SN-246,TAPA ANILLO DE GAS SKV,,4,,,,
+`;
+
+function parseCSV(t){const rows=[];let r=[],f="",q=false;for(let i=0;i<t.length;i++){const ch=t[i];
+ if(q){if(ch=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=ch}
+ else if(ch=='"')q=true;else if(ch==','){r.push(f);f=""}else if(ch=='\n'||ch=='\r'){if(ch=='\r'&&t[i+1]=='\n')i++;r.push(f);rows.push(r);r=[];f=""}else f+=ch}
+ if(f||r.length){r.push(f);rows.push(r)}
+ const h=rows.shift().map(x=>x.trim().toLowerCase());
+ return rows.filter(x=>x.some(v=>v.trim())).map(x=>Object.fromEntries(h.map((k,i)=>[k,(x[i]||"").trim()])));}
+function foto(u){if(!u)return null;const m=u.match(/\/d\/([\w-]+)/)||u.match(/[?&]id=([\w-]+)/);
+ return m&&u.includes("drive.google")?`https://drive.google.com/thumbnail?id=${m[1]}&sz=w1200`:u;}
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+function clase(q){const n=Number(q);if(q===""||isNaN(n))return"";return n===0?"cero":n<=2?"bajo":"";}
+const norm=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+
+function ficha(p,app){
+ const top=el("div","top");const a=el("a",null,"← Ver todas las piezas");a.href="?";top.append(a);app.append(top);
+ const c=el("div","card");c.append(el("div","cod",p.codigo),el("h1",null,p.descripcion));if(p.conjunto)c.append(el("div","conj",p.conjunto));
+ let fs=[p.foto1,p.foto2,p.foto3].map(foto).filter(Boolean);
+ if(!fs.length)fs=["","_1","_2","_3"].map(n=>"fotos/"+p.codigo+n+".jpg");
+ const g=el("div","fotos");const sf=el("div","sinfoto","Todavía no hay fotos de esta pieza");sf.style.display="none";
+ let ok=0,pend=fs.length;const fin=()=>{if(--pend>0)return;g.className="fotos f"+Math.min(ok,3);if(!ok){g.remove();sf.style.display=""}};
+ fs.forEach(u=>{const i=el("img");i.alt=p.descripcion;
+   i.onload=()=>{ok++;fin()};i.onerror=()=>{i.remove();fin()};
+   i.onclick=()=>{const z=el("div","zoom");const b=el("img");b.src=u;b.alt=p.descripcion;z.append(b);z.onclick=()=>z.remove();document.body.append(z)};
+   g.append(i);i.src=u});
+ c.append(g,sf);
+ const s=el("div","stock");s.append(el("div","lbl","Cantidad en estantería"),el("div","n "+clase(p.cantidad),p.cantidad||"–"));c.append(s);
+ if(p.actualizado)c.append(el("div","act","Actualizado: "+p.actualizado));
+ app.append(c);document.title=p.descripcion+" · "+p.codigo;}
+
+function lista(ps,app){
+ const top=el("div","top");top.append(el("span",null,ps.length+" piezas en la estantería"));app.append(top);
+ const inp=el("input");inp.placeholder="Buscar por nombre o código";inp.type="search";app.append(inp);
+ const box=el("div");app.append(box);
+ const draw=()=>{box.textContent="";const t=norm(inp.value);let g=null;
+  ps.filter(p=>!t||norm(p.descripcion+" "+p.codigo).includes(t)).forEach(p=>{
+   const gr=p.conjunto||"Piezas sueltas";if(gr!==g){g=gr;box.append(el("div","grupo",gr))}
+   const a=el("a","item");a.href="?c="+encodeURIComponent(p.codigo);const l=el("div");l.append(el("div","d",p.descripcion),el("div","c",p.codigo));
+   a.append(l,el("div","q "+clase(p.cantidad),p.cantidad||"–"));box.append(a)});
+  if(!box.children.length)box.append(el("div","msg","No encontré piezas con ese nombre o código"));};
+ inp.oninput=draw;draw();}
+
+(async()=>{const app=document.getElementById("app");let txt=DEMO;
+ if(CSV_URL){try{const r=await fetch(CSV_URL+(CSV_URL.includes("?")?"&":"?")+"t="+Date.now());if(!r.ok)throw 0;txt=await r.text()}
+  catch(e){app.innerHTML="";app.append(el("div","msg","No se pudo cargar la información. Probá de nuevo en un rato."));return}}
+ const ps=parseCSV(txt);app.innerHTML="";
+ const c=new URLSearchParams(location.search).get("c");
+ if(c){const p=ps.find(x=>x.codigo.toUpperCase()===c.trim().toUpperCase());if(p)ficha(p,app);
+  else{const top=el("div","top");const a=el("a",null,"← Ver todas las piezas");a.href="?";top.append(a);app.append(top,el("div","msg","No encontré la pieza "+c))}}
+ else lista(ps,app);})();
+</script></body></html>
