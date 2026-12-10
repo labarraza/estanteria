@@ -1,13 +1,15 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Estantería · Piezas para quemadores</title>
+<title>SAACKE · Pieza</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f2f2ef;color:#1b1b1b}
-.wrap{max-width:520px;margin:0 auto;padding:16px}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#eef2f5;color:#1b1b1b;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;background:url(logo.png) center 86%/75% auto no-repeat;opacity:.09;pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:18px 16px 30px}
+.logo{display:block;width:140px;margin:4px auto 18px}
 .top{font-size:13px;color:#666;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
 .top a{color:#1d5fb3;text-decoration:none}
-.card{background:#fff;border-radius:14px;padding:16px;border:1px solid #e2e2de}
+.card{background:rgba(255,255,255,.96);border-radius:14px;padding:16px;border:1px solid #e2e2de}
 .cod{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;color:#555}
 h1{font-size:22px;margin:4px 0 2px;line-height:1.25}
 .conj{font-size:14px;color:#666}
@@ -29,7 +31,7 @@ input{width:100%;font-size:16px;padding:12px 14px;border-radius:10px;border:1px 
 .msg{padding:30px 10px;text-align:center;color:#777}
 .zoom{position:fixed;inset:0;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;z-index:9}
 .zoom img{max-width:96vw;max-height:92vh;border-radius:8px}
-</style></head><body><div class="wrap" id="app"><div class="msg">Cargando…</div></div>
+</style></head><body><div class="wrap"><img class="logo" src="logo.png" alt="SAACKE"><div id="app"><div class="msg">Cargando…</div></div></div>
 <script>
 // Pegá acá el link de la planilla publicada como CSV (Archivo > Compartir > Publicar en la web > CSV).
 // Si queda vacío, la página usa los datos de ejemplo de abajo.
@@ -103,12 +105,18 @@ const DEMO = `codigo,descripcion,conjunto,cantidad,foto1,foto2,foto3,actualizado
 30-92-215SN-246,TAPA ANILLO DE GAS SKV,,4,,,,
 `;
 
-function parseCSV(t){const rows=[];let r=[],f="",q=false;for(let i=0;i<t.length;i++){const ch=t[i];
+function parseCSV(t){let rows=[];let r=[],f="",q=false;for(let i=0;i<t.length;i++){const ch=t[i];
  if(q){if(ch=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=ch}
  else if(ch=='"')q=true;else if(ch==','){r.push(f);f=""}else if(ch=='\n'||ch=='\r'){if(ch=='\r'&&t[i+1]=='\n')i++;r.push(f);rows.push(r);r=[];f=""}else f+=ch}
  if(f||r.length){r.push(f);rows.push(r)}
- const h=rows.shift().map(x=>x.trim().toLowerCase());
- return rows.filter(x=>x.some(v=>v.trim())).map(x=>Object.fromEntries(h.map((k,i)=>[k,(x[i]||"").trim()])));}
+ const n=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+ let hi=rows.findIndex(r=>r.some(c=>n(c).includes("codigo")));if(hi<0)hi=0;
+ const h=rows[hi].map(n);rows=rows.slice(hi+1);
+ const col=k=>h.findIndex(x=>x.includes(k));
+ const ix={codigo:col("codigo"),descripcion:col("descrip"),conjunto:col("conjunto"),cantidad:col("cantidad"),foto1:col("foto1"),foto2:col("foto2"),foto3:col("foto3"),actualizado:col("actualizado")};
+ const cl=s=>(s||"").replace(/\s+/g," ").trim();
+ return rows.map(r=>Object.fromEntries(Object.entries(ix).map(([k,i])=>[k,i<0?"":cl(r[i])])))
+  .filter(p=>p.codigo&&p.descripcion).map(p=>{const q=Number(p.cantidad.replace(",","."));if(p.cantidad&&!isNaN(q))p.cantidad=String(Math.round(q*100)/100);return p});}
 function foto(u){if(!u)return null;const m=u.match(/\/d\/([\w-]+)/)||u.match(/[?&]id=([\w-]+)/);
  return m&&u.includes("drive.google")?`https://drive.google.com/thumbnail?id=${m[1]}&sz=w1200`:u;}
 function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
@@ -116,7 +124,6 @@ function clase(q){const n=Number(q);if(q===""||isNaN(n))return"";return n===0?"c
 const norm=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
 
 function ficha(p,app){
- const top=el("div","top");const a=el("a",null,"← Ver todas las piezas");a.href="?";top.append(a);app.append(top);
  const c=el("div","card");c.append(el("div","cod",p.codigo),el("h1",null,p.descripcion));if(p.conjunto)c.append(el("div","conj",p.conjunto));
  let fs=[p.foto1,p.foto2,p.foto3].map(foto).filter(Boolean);
  if(!fs.length)fs=["","_1","_2","_3"].map(n=>"fotos/"+p.codigo+n+".jpg");
@@ -149,6 +156,6 @@ function lista(ps,app){
  const ps=parseCSV(txt);app.innerHTML="";
  const c=new URLSearchParams(location.search).get("c");
  if(c){const p=ps.find(x=>x.codigo.toUpperCase()===c.trim().toUpperCase());if(p)ficha(p,app);
-  else{const top=el("div","top");const a=el("a",null,"← Ver todas las piezas");a.href="?";top.append(a);app.append(top,el("div","msg","No encontré la pieza "+c))}}
- else lista(ps,app);})();
+  else app.append(el("div","card msg","No encontré la pieza "+c))}
+ else app.append(el("div","card msg","Escaneá el código QR de una pieza para ver su información."));})();
 </script></body></html>
